@@ -1,3 +1,4 @@
+#include "common-arch.cuh"
 #include "common-context.cuh"
 #include "common-launch.cuh"
 #include "common-reduce.cuh"
@@ -488,10 +489,6 @@ static void quantize_mmq_q8_1_cuda(
             break;
         case MMQ_SRC1_FORMAT_Q8_1_DS4:
             quantize_mmq_q8_1<src_t, MMQ_SRC1_FORMAT_Q8_1_DS4, false>
-                <<<num_blocks, block_size, 0, stream>>>(x, ids, vy, ne00, s01, s02, s03, ne0, ne1, ne2, /*n_expert_used=*/0);
-            break;
-        case MMQ_SRC1_FORMAT_Q8_1_D2S6:
-            quantize_mmq_q8_1<src_t, MMQ_SRC1_FORMAT_Q8_1_D2S6, false>
                 <<<num_blocks, block_size, 0, stream>>>(x, ids, vy, ne00, s01, s02, s03, ne0, ne1, ne2, /*n_expert_used=*/0);
             break;
         default:
@@ -1133,10 +1130,6 @@ static void quantize_scatter_mmq_q8_1_cuda(
             break;
         case MMQ_SRC1_FORMAT_Q8_1_DS4:
             quantize_mmq_q8_1<src_t, MMQ_SRC1_FORMAT_Q8_1_DS4, true><<<num_blocks, block_size, 0, stream>>>(
-                x, ids_src1_inv, vy, ne00, /*s01=*/0, /*s02=*/stride_token, /*s03=*/0, ne0, /*ne1=*/(int) nrows_dst, /*ne2=*/1, n_expert_used);
-            break;
-        case MMQ_SRC1_FORMAT_Q8_1_D2S6:
-            quantize_mmq_q8_1<src_t, MMQ_SRC1_FORMAT_Q8_1_D2S6, true><<<num_blocks, block_size, 0, stream>>>(
                 x, ids_src1_inv, vy, ne00, /*s01=*/0, /*s02=*/stride_token, /*s03=*/0, ne0, /*ne1=*/(int) nrows_dst, /*ne2=*/1, n_expert_used);
             break;
         default:

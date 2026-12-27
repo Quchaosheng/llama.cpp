@@ -12,23 +12,22 @@
 struct alignas(4) mmq_i8x4 { int8_t x, y, z, w; };
 static_assert(sizeof(mmq_i8x4) == 4);
 
-// q8_1 for block_q8_1_mmq: each thread quantizes 4 consecutive values xi of a column, the threads of a scale group
-// (vals_per_scale/4) and of a sum group (vals_per_sum/4) are adjacent lanes of one warp and exchange amax and sums with shuffles.
-// Returns the codes q, the scale d of the group and, unless format is D4, d times the sum of the codes of the sum group.
+// q8_1 for block_q8_1_mmq: each thread quantizes 4 consecutive values xi of a column; the 8 threads of a group of 32 values
+// are adjacent lanes of one warp and exchange amax and sums with shuffles.
+// Returns the codes q, the scale d of the group and, for DS4, d times the sum of the codes of the group.
 template <mmq_src1_format format>
 static __device__ __forceinline__ void quantize_mmq_q8_1_x4(const float4 xi, mmq_i8x4 & q, float & d, float & sum) {
     static_assert(mmq_src1_format_is_q8_1(format), "not a q8_1 format");
-    constexpr int vals_per_scale = format == MMQ_SRC1_FORMAT_Q8_1_D2S6 ? 64 : 32;
-    constexpr int vals_per_sum   = format == MMQ_SRC1_FORMAT_Q8_1_D2S6 ? 16 : 32;
+    constexpr int vals_per_group = 32;
 
     float amax = fabsf(xi.x);
     amax = fmaxf(amax, fabsf(xi.y));
     amax = fmaxf(amax, fabsf(xi.z));
     amax = fmaxf(amax, fabsf(xi.w));
 
-    // Exchange max. abs. value between vals_per_scale/4 threads.
+    // Exchange max. abs. value between vals_per_group/4 threads.
 #pragma unroll
-    for (int offset = vals_per_scale/8; offset > 0; offset >>= 1) {
+    for (int offset = vals_per_group/8; offset > 0; offset >>= 1) {
         amax = fmaxf(amax, ggml_cuda_shfl_xor(amax, offset, WARP_SIZE));
     }
 
@@ -40,12 +39,12 @@ static __device__ __forceinline__ void quantize_mmq_q8_1_x4(const float4 xi, mmq
     d = 1.0f / d_inv;
 
     sum = 0.0f;
-    if constexpr (format != MMQ_SRC1_FORMAT_Q8_1_D4) {
+    if constexpr (format == MMQ_SRC1_FORMAT_Q8_1_DS4) {
         int sum_q = int(q.x) + int(q.y) + int(q.z) + int(q.w);
 
-        // Calculate sums across vals_per_sum/4 threads.
+        // Calculate sums across vals_per_group/4 threads.
 #pragma unroll
-        for (int offset = vals_per_sum/8; offset > 0; offset >>= 1) {
+        for (int offset = vals_per_group/8; offset > 0; offset >>= 1) {
             sum_q += ggml_cuda_shfl_xor(sum_q, offset, WARP_SIZE);
         }
 
@@ -53,7 +52,7 @@ static __device__ __forceinline__ void quantize_mmq_q8_1_x4(const float4 xi, mmq
     }
 }
 
-// Writes the 4 codes of quantize_mmq_q8_1_x4 at the value iqs (a multiple of 4) of a block, and d and sum if iqs starts their group.
+// Writes the 4 codes of quantize_mmq_q8_1_x4 at the value iqs (a multiple of 4) of a block, and d (and sum) if iqs starts a group.
 template <mmq_src1_format format>
 static __device__ __forceinline__ void quantize_mmq_q8_1_store_x4(
         block_q8_1_mmq * yb, const int iqs, const mmq_i8x4 q, const float d, const float sum) {
@@ -62,14 +61,7 @@ static __device__ __forceinline__ void quantize_mmq_q8_1_store_x4(
     // Write back 4 int8 values as a single 32 bit value for better memory bandwidth:
     ggml_cuda_memcpy_1<4>(yb->qs + iqs, &q);
 
-    if constexpr (format == MMQ_SRC1_FORMAT_Q8_1_D2S6) {
-        if (iqs % 16 == 0 && iqs < 96) {
-            yb->d2s6[2 + iqs/16] = sum;
-            if (iqs % 64 == 0) {
-                yb->d2s6[iqs/64] = d;
-            }
-        }
-    } else if (iqs % 32 == 0) {
+    if (iqs % 32 == 0) {
         if constexpr (format == MMQ_SRC1_FORMAT_Q8_1_DS4) {
             yb->ds4[iqs/32] = make_half2(d, sum);
         } else {

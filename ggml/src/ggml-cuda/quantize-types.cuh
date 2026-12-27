@@ -216,13 +216,12 @@ struct ggml_cuda_type_traits<GGML_TYPE_IQ3_S> {
 enum mmq_src1_format {
     MMQ_SRC1_FORMAT_Q8_1_D4,   // q8_1, 4 scales per block
     MMQ_SRC1_FORMAT_Q8_1_DS4,  // q8_1, 4 scales + partial sums per block
-    MMQ_SRC1_FORMAT_Q8_1_D2S6, // q8_1, 2 scales + 6 partial sums per block
     MMQ_SRC1_FORMAT_MXFP4,     // block_fp4_mmq, E8M0 scales
     MMQ_SRC1_FORMAT_NVFP4,     // block_fp4_mmq, UE4M3 sub-block scales + a scale per column
 };
 
 static constexpr __host__ __device__ bool mmq_src1_format_is_q8_1(const mmq_src1_format format) {
-    return format <= MMQ_SRC1_FORMAT_Q8_1_D2S6;
+    return format == MMQ_SRC1_FORMAT_Q8_1_D4 || format == MMQ_SRC1_FORMAT_Q8_1_DS4;
 }
 
 // prec_src1: the src1 precision MMQ uses (ggml_cuda_mmq_get_prec_src1), GGML_PREC_Q4 for native FP4
@@ -257,7 +256,7 @@ static mmq_src1_format mmq_get_src1_format(const ggml_type type_x, const ggml_pr
         case GGML_TYPE_NVFP4:
             return MMQ_SRC1_FORMAT_Q8_1_D4;
         case GGML_TYPE_Q2_K:
-            return MMQ_SRC1_FORMAT_Q8_1_D2S6;
+            return MMQ_SRC1_FORMAT_Q8_1_D4;
         case GGML_TYPE_Q3_K:
             return MMQ_SRC1_FORMAT_Q8_1_D4;
         case GGML_TYPE_Q4_K:
@@ -298,8 +297,6 @@ struct block_q8_1_mmq {
     union {
         float d4[4];    // 1 32 bit scale per 32 values, stored as d0,d1,d2,d3
         half2 ds4[4];   // 1 16 bit scale + 1 16 bit partial sum per 32 values, stored as d0,s0,d1,s1,d2,s2,d3,s3
-        half  d2s6[8];  // 1 16 bit scale per 64 values + 1 16 bit partial sum per 16 values for the first 96 values,
-                        //     stored as d0,d1,s1,s2,s3,s4,s5
     };
     int8_t qs[QK8_1_MMQ];
 };
