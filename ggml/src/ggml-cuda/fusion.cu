@@ -2038,7 +2038,7 @@ static const ggml_tensor * ggml_cuda_convert_glu_skip_target(ggml_backend_cuda_c
     // the format the producer writes must be the one the dense MMQ path of the down looks up
     const int cc     = ggml_cuda_info().devices[cuda_ctx->device].cc;
     const int format = ggml_cuda_mmq_convert_format(down, cc);
-    if (format < 0 || 1 + format - GGML_CUDA_CONVERT_FORMAT_MMQ_Q8_1 != ggml_get_op_params_i32(scratch, GGML_CUDA_CONVERT_PARAM_MMQ)) {
+    if (format < 0 || 1 + format != ggml_get_op_params_i32(scratch, GGML_CUDA_CONVERT_PARAM_MMQ)) {
         return nullptr;
     }
     return down;
@@ -2882,7 +2882,7 @@ static void ggml_cuda_convert_add_scratch_glu(ggml_cgraph * cgraph, ggml_backend
         if (format < 0 || (it->second.format >= 0 && it->second.format != format)) {
             continue;
         }
-        if (format == GGML_CUDA_CONVERT_FORMAT_MMQ_NVFP4) {
+        if (format == MMQ_SRC1_FORMAT_NVFP4) {
             // the producer quantizes with one scale for all readers
             const ggml_tensor * input_scale = ggml_cuda_nvfp4_input_scale(node, nullptr);
             if (it->second.input_scale != nullptr && it->second.input_scale != input_scale) {
@@ -2899,11 +2899,11 @@ static void ggml_cuda_convert_add_scratch_glu(ggml_cgraph * cgraph, ggml_backend
             continue;
         }
         // MUL_MAT_ID: a column per token slot (ne1 slots of ne2 tokens), MUL_MAT: ne2 == 1
-        const size_t nbytes = ggml_cuda_mmq_convert_get_layout(info.format, producer->ne[0], producer->ne[1]*producer->ne[2]).nbytes;
+        const size_t nbytes = ggml_cuda_mmq_convert_get_layout((mmq_src1_format) info.format, producer->ne[0], producer->ne[1]*producer->ne[2]).nbytes;
         ggml_tensor * scratch = params->add_scratch(params->user_data, nbytes, cgraph->nodes[info.first], cgraph->nodes[info.last]);
         const_cast<ggml_tensor *>(producer)->extra = scratch;
         scratch->extra = const_cast<ggml_tensor *>(producer);
-        ggml_set_op_params_i32(scratch, GGML_CUDA_CONVERT_PARAM_MMQ, 1 + info.format - GGML_CUDA_CONVERT_FORMAT_MMQ_Q8_1);
+        ggml_set_op_params_i32(scratch, GGML_CUDA_CONVERT_PARAM_MMQ, 1 + info.format);
         ggml_cuda_convert_set_input_scale(scratch, info.input_scale);
     }
 }

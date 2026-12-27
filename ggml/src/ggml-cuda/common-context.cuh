@@ -168,8 +168,8 @@ struct ggml_cuda_internal_async;
 // The producer sets the op_params of the scratch when it writes converted rows. They are cleared at the end of the graph_compute call that wrote them: graph_optimize only sees the producer's split, so the scratch is freed after the last reader in that split and must not be read from a later split or evaluation.
 enum ggml_cuda_convert_param {
     GGML_CUDA_CONVERT_PARAM_NROWS  = 0, // rows written in the current graph_compute call, 0: none
-    GGML_CUDA_CONVERT_PARAM_FORMAT = 1, // ggml_type of the rows, or GGML_CUDA_CONVERT_FORMAT_MMQ_Q8_1 + mmq_q8_1_ds_layout
-    GGML_CUDA_CONVERT_PARAM_MMQ    = 2, // set by graph_optimize for a GLU producer: 1 + the format of the reader - GGML_CUDA_CONVERT_FORMAT_MMQ_Q8_1, kept by the clear
+    GGML_CUDA_CONVERT_PARAM_FORMAT = 1, // ggml_type of the rows, or GGML_CUDA_CONVERT_FORMAT_MMQ + mmq_src1_format
+    GGML_CUDA_CONVERT_PARAM_MMQ    = 2, // set by graph_optimize for a GLU producer: 1 + the mmq_src1_format of the reader, kept by the clear
     GGML_CUDA_CONVERT_PARAM_INPUT_SCALE = 4, // set by graph_optimize for a GLU producer with NVFP4 readers: a pointer to their scale_b tensor (2 slots), kept by the clear
 };
 
@@ -184,9 +184,8 @@ static inline const ggml_tensor * ggml_cuda_convert_get_input_scale(const ggml_t
     return input_scale;
 }
 
-// formats of the MMQ src1 of a quantized matmul, above all ggml types: q8_1 offset by its mmq_q8_1_ds_layout, or NVFP4 (W4A4)
-static constexpr int32_t GGML_CUDA_CONVERT_FORMAT_MMQ_Q8_1  = 1 << 16;
-static constexpr int32_t GGML_CUDA_CONVERT_FORMAT_MMQ_NVFP4 = GGML_CUDA_CONVERT_FORMAT_MMQ_Q8_1 + 16;
+// the MMQ src1 of a quantized matmul as a convert format, above all ggml types: GGML_CUDA_CONVERT_FORMAT_MMQ + mmq_src1_format
+static constexpr int32_t GGML_CUDA_CONVERT_FORMAT_MMQ = 1 << 16;
 
 // the convert scratch of a producer, or nullptr; only the MUL of a fused RMS_NORM -> MUL and the GLU of a fused gate/up MMQ have one
 static inline ggml_tensor * ggml_cuda_convert_scratch(const ggml_tensor * producer) {

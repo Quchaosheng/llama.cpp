@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common-context.cuh"
+#include "quantize-types.cuh"
 
 struct ggml_cuda_mm_fusion_args_host {
     const ggml_tensor * x_bias = nullptr; // F32, or BF16 for a BF16 result in MMVQ and MMVF without ids (e.g. the residual)
@@ -76,8 +77,7 @@ bool ggml_cuda_mmq_prec_src1_supported(ggml_prec prec_requested);
 // prec_requested: the src1 precision requested by the fused MUL_MATs.
 bool ggml_cuda_mmq_fusion_is_efficient(ggml_type type, ggml_prec prec_requested, int64_t nrows_x, int64_t ncols, int64_t nchannels, int device);
 
-// [TAG_CONVERT_SCRATCH] GGML_CUDA_CONVERT_FORMAT_MMQ_Q8_1 + mmq_q8_1_ds_layout or GGML_CUDA_CONVERT_FORMAT_MMQ_NVFP4:
-// the MMQ src1 format of a quantized MUL_MAT, -1 if a fused gate/up MMQ can not write it
+// [TAG_CONVERT_SCRATCH] the mmq_src1_format of a quantized MUL_MAT, -1 if a fused gate/up MMQ can not write it
 int32_t ggml_cuda_mmq_convert_format(const ggml_tensor * mm, int cc);
 
 // [TAG_CONVERT_SCRATCH] layout of a converted MMQ src1 with ne10 values per column, ne10 % MATRIX_ROW_PADDING == 0, padded for any tile width
@@ -86,4 +86,4 @@ struct ggml_cuda_mmq_convert_layout {
     size_t scale  = 0; // offset in bytes
     size_t nbytes = 0;
 };
-ggml_cuda_mmq_convert_layout ggml_cuda_mmq_convert_get_layout(int32_t format, int64_t ne10, int64_t ncols);
+ggml_cuda_mmq_convert_layout ggml_cuda_mmq_convert_get_layout(mmq_src1_format format, int64_t ne10, int64_t ncols);

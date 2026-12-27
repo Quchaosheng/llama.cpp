@@ -7,7 +7,7 @@
 #include "convert.cuh"
 #include "mmq-config.cuh"
 #include "unary.cuh"
-#include "quantize-nvfp4.cuh"
+#include "quantize-mmq.cuh"
 
 #include <climits>
 #include <cstdint>
@@ -320,17 +320,17 @@ static constexpr __device__ ggml_cuda_mmq_util_funcs ggml_cuda_mmq_get_util_func
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_q1_0<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
         case GGML_TYPE_Q2_0:
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_q2_0<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
         case GGML_TYPE_Q4_0:
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_q4_0<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_DS4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_DS4>);
         case GGML_TYPE_Q4_1:
             return ggml_cuda_mmq_util_funcs(
                 -1,
@@ -340,7 +340,7 @@ static constexpr __device__ ggml_cuda_mmq_util_funcs ggml_cuda_mmq_get_util_func
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_q5_0<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
         case GGML_TYPE_Q5_1:
             return ggml_cuda_mmq_util_funcs(
                 -1,
@@ -350,17 +350,17 @@ static constexpr __device__ ggml_cuda_mmq_util_funcs ggml_cuda_mmq_get_util_func
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_q8_0<type, J, fallback, has_fusion>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
         case GGML_TYPE_TQ1_0:
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_tq1_0<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
         case GGML_TYPE_TQ2_0:
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_tq2_0<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
 // ---------------------------------------------------------------------------------------------
         case GGML_TYPE_Q2_K:
             return ggml_cuda_mmq_util_funcs(
@@ -397,7 +397,7 @@ static constexpr __device__ ggml_cuda_mmq_util_funcs ggml_cuda_mmq_get_util_func
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_iq2_xxs<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
         case GGML_TYPE_IQ2_XS:
             return ggml_cuda_mmq_util_funcs(
                 -1,
@@ -412,28 +412,28 @@ static constexpr __device__ ggml_cuda_mmq_util_funcs ggml_cuda_mmq_get_util_func
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_iq3_xxs<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
         case GGML_TYPE_IQ3_S:
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_iq3_s<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
         case GGML_TYPE_IQ4_XS:
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_iq4_xs<type, J, fallback, has_fusion>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
         case GGML_TYPE_IQ4_NL:
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_iq4_nl<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
 // ---------------------------------------------------------------------------------------------
         case GGML_TYPE_MXFP4:
             return ggml_cuda_mmq_util_funcs(
                 -1,
                 ggml_cuda_mmq_load_tiles_mxfp4<type, J, fallback>,
-                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_Q8_1_DS_LAYOUT_D4>);
+                ggml_cuda_mmq_vec_dot_q8_0_q8_1_mma<type, J, fallback, MMQ_SRC1_FORMAT_Q8_1_D4>);
         case GGML_TYPE_NVFP4:
             return ggml_cuda_mmq_util_funcs(
                 -1,
@@ -476,6 +476,37 @@ static __device__ __forceinline__ void ggml_cuda_mmq_write_back(
 
 // ---------------------------------------------------------------------------------------------
 
+// [TAG_CONVERT_SCRATCH] q8_1 part of ggml_cuda_mmq_write_glu_q: the staged GLU tile (I_dst values of J columns) to block_q8_1_mmq
+// like quantize_mmq_q8_1. Each thread quantizes 4 values, the threads of a column are adjacent lanes of one warp.
+template <mmq_src1_format format, int J, int nthreads, int I_dst>
+static __device__ __forceinline__ void ggml_cuda_mmq_write_glu_q8_1(
+        const float * __restrict__ stage, const int stage_stride, const int j_sup, const ggml_cuda_mmq_q_out & q_out, const int row0, const int col0) {
+    constexpr int warp_size = ggml_cuda_get_physical_warp_size();
+    constexpr int nquad     = I_dst/4; // groups of 4 values in a column of the tile
+    static_assert(warp_size % nquad == 0 && (J*nquad) % warp_size == 0, "a column must not span warps");
+
+    const int tid = threadIdx.y*warp_size + threadIdx.x;
+#pragma unroll
+    for (int l0 = 0; l0 < J*nquad; l0 += nthreads) {
+        const int l = l0 + tid;
+        if (l0 + nthreads > J*nquad && l >= J*nquad) {
+            break; // warp-uniform
+        }
+        const int j    = l / nquad;
+        const int quad = l % nquad;
+
+        mmq_i8x4 q;
+        float d;
+        float sum;
+        quantize_mmq_q8_1_x4<format>(*(const float4 *) (stage + j*stage_stride + 4*quad), q, d, sum);
+
+        if (j < j_sup) {
+            const int k = row0 + 4*quad;
+            quantize_mmq_q8_1_store_x4<format>((block_q8_1_mmq *) q_out.q + (int64_t) (k / QK8_1_MMQ)*q_out.ncols + col0 + j, k % QK8_1_MMQ, q, d, sum);
+        }
+    }
+}
+
 // [TAG_CONVERT_SCRATCH] Quantize the GLU tile like quantize_mmq_q8_1 or quantize_mmq_nvfp4 (static input scale), see ggml_cuda_mmq_q_out.
 // The GLU values are staged in shared memory over the x and y tiles; the K loop ended with __syncthreads.
 // With a BF16 dst the values are rounded to BF16 first, as quantize_mmq_q8_1 reads them from dst.
@@ -494,8 +525,6 @@ static __device__ __forceinline__ void ggml_cuda_mmq_write_glu_q(
     constexpr int stage_stride  = I_dst + 4; // in floats, keeps the rows 16 byte aligned
     constexpr int rows_per_warp = ggml_cuda_mmq_get_rows_per_warp(type, J, false, prec_src1);
     constexpr int ntx           = rows_per_warp/tile_C::I;
-    constexpr int nquad         = I_dst/4; // groups of 4 values in a column of the tile, adjacent threads
-    static_assert(warp_size % nquad == 0 && (J*nquad) % warp_size == 0, "a column must not span warps");
 
     extern __shared__ int data_mul_mat_q[];
     float * stage = (float *) (data_mul_mat_q + J);
@@ -538,7 +567,7 @@ static __device__ __forceinline__ void ggml_cuda_mmq_write_glu_q(
     }
     __syncthreads();
 
-    if (q_out.nvfp4) {
+    if (q_out.format == MMQ_SRC1_FORMAT_NVFP4) {
 #if defined(BLACKWELL_MMA_AVAILABLE) && CUDART_VERSION >= 12080
         constexpr int nsub = I_dst/QK_NVFP4_SUB; // sub-blocks in a column of the tile
         static_assert(I_dst % QK_NVFP4_SUB == 0, "a sub-block must not span tiles");
@@ -567,13 +596,9 @@ static __device__ __forceinline__ void ggml_cuda_mmq_write_glu_q(
             const uint8_t fp8_code = quantize_nvfp4_subblock(vals, col_scale, q0, q1);
 
             if (j < j_sup) {
-                const int k  = row0 + sub*QK_NVFP4_SUB;
-                const int sb = (k % QK_FP4_MMQ) / QK_NVFP4_SUB;
-                block_fp4_mmq * yb = (block_fp4_mmq *) q_out.q + (int64_t) (k / QK_FP4_MMQ)*q_out.ncols + col0 + j;
-                uint32_t * yqs = reinterpret_cast<uint32_t *>(yb->qs);
-                yqs[2*sb + 0] = q0;
-                yqs[2*sb + 1] = q1;
-                reinterpret_cast<uint8_t *>(yb->d4)[sb] = fp8_code;
+                const int k = row0 + sub*QK_NVFP4_SUB;
+                quantize_mmq_nvfp4_store_subblock((block_fp4_mmq *) q_out.q + (int64_t) (k / QK_FP4_MMQ)*q_out.ncols + col0 + j,
+                    (k % QK_FP4_MMQ) / QK_NVFP4_SUB, q0, q1, fp8_code);
                 if (k == 0) {
                     q_out.scale[col0 + j] = col_scale;
                 }
@@ -585,74 +610,18 @@ static __device__ __forceinline__ void ggml_cuda_mmq_write_glu_q(
         return;
     }
 
-    const int ds_layout = q_out.ds_layout;
-#pragma unroll
-    for (int l0 = 0; l0 < J*nquad; l0 += nthreads) {
-        const int l = l0 + tid;
-        if (l0 + nthreads > J*nquad && l >= J*nquad) {
-            break; // warp-uniform
-        }
-        const int j    = l / nquad;
-        const int quad = l % nquad;
-
-        const float4 xi = *(const float4 *) (stage + j*stage_stride + 4*quad);
-        float amax = fabsf(xi.x);
-        amax = fmaxf(amax, fabsf(xi.y));
-        amax = fmaxf(amax, fabsf(xi.z));
-        amax = fmaxf(amax, fabsf(xi.w));
-
-        // the same reductions as quantize_mmq_q8_1: vals_per_scale = 64 (D2S6) or 32, vals_per_sum = 16 (D2S6) or 32
-        const int vals_per_scale = ds_layout == MMQ_Q8_1_DS_LAYOUT_D2S6 ? 64 : 32;
-#pragma unroll
-        for (int offset = 8; offset > 0; offset >>= 1) {
-            if (offset < vals_per_scale/4) {
-                amax = fmaxf(amax, __shfl_xor_sync(0xFFFFFFFF, amax, offset, warp_size));
-            }
-        }
-
-        const float d_inv = 127.0f / amax;
-        char4 q;
-        q.x = roundf(xi.x*d_inv);
-        q.y = roundf(xi.y*d_inv);
-        q.z = roundf(xi.z*d_inv);
-        q.w = roundf(xi.w*d_inv);
-        const float d = 1.0f / d_inv;
-
-        float sum_d = 0.0f;
-        if (ds_layout != MMQ_Q8_1_DS_LAYOUT_D4) {
-            const int vals_per_sum = ds_layout == MMQ_Q8_1_DS_LAYOUT_D2S6 ? 16 : 32;
-            int sum_q = int(q.x) + int(q.y) + int(q.z) + int(q.w);
-#pragma unroll
-            for (int offset = 4; offset > 0; offset >>= 1) {
-                if (offset < vals_per_sum/4) {
-                    sum_q += __shfl_xor_sync(0xFFFFFFFF, sum_q, offset, warp_size);
-                }
-            }
-            sum_d = d * float(sum_q);
-        }
-
-        if (j < j_sup) {
-            const int k   = row0 + 4*quad;
-            const int iqs = k % QK8_1_MMQ;
-            block_q8_1_mmq * yb = (block_q8_1_mmq *) q_out.q + (int64_t) (k / QK8_1_MMQ)*q_out.ncols + col0 + j;
-
-            ((char4 *) yb->qs)[iqs/4] = q;
-
-            if (ds_layout == MMQ_Q8_1_DS_LAYOUT_D2S6) {
-                if (iqs % 16 == 0 && iqs < 96) {
-                    yb->d2s6[2 + iqs/16] = sum_d;
-                    if (iqs % 64 == 0) {
-                        yb->d2s6[iqs/64] = d;
-                    }
-                }
-            } else if (iqs % 32 == 0) {
-                if (ds_layout == MMQ_Q8_1_DS_LAYOUT_DS4) {
-                    yb->ds4[iqs/32] = make_half2(d, sum_d);
-                } else {
-                    yb->d4[iqs/32]  = d;
-                }
-            }
-        }
+    switch (q_out.format) {
+        case MMQ_SRC1_FORMAT_Q8_1_D4:
+            ggml_cuda_mmq_write_glu_q8_1<MMQ_SRC1_FORMAT_Q8_1_D4,   J, nthreads, I_dst>(stage, stage_stride, j_sup, q_out, row0, col0);
+            break;
+        case MMQ_SRC1_FORMAT_Q8_1_DS4:
+            ggml_cuda_mmq_write_glu_q8_1<MMQ_SRC1_FORMAT_Q8_1_DS4,  J, nthreads, I_dst>(stage, stage_stride, j_sup, q_out, row0, col0);
+            break;
+        case MMQ_SRC1_FORMAT_Q8_1_D2S6:
+            ggml_cuda_mmq_write_glu_q8_1<MMQ_SRC1_FORMAT_Q8_1_D2S6, J, nthreads, I_dst>(stage, stage_stride, j_sup, q_out, row0, col0);
+            break;
+        default:
+            __trap(); // the host code writes q8_1 and NVFP4 only
     }
 #else
     GGML_UNUSED_VARS(sum, y_scale, j_sup, glu_op, glu_limit, x_scale, gate_scale, q_out, row0, col0, type_dst);

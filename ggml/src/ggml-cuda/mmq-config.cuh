@@ -348,13 +348,12 @@ static __host__ int ggml_cuda_mmq_get_nbytes_shared_x(const ggml_cuda_mmq_config
 // NVFP4 only with the static input scale of the down projection (see ggml_cuda_nvfp4_input_scale): the per-column scale of
 // quantize_mmq_nvfp4 would otherwise be the amax of a whole column of the GLU output, which spans tiles.
 struct ggml_cuda_mmq_q_out {
-    void        * q           = nullptr; // nullptr: no quantized output; block_q8_1_mmq or block_fp4_mmq
-    int           ds_layout   = 0;       // q8_1: mmq_q8_1_ds_layout of the down projection
-    bool          nvfp4       = false;
-    const float * input_scale = nullptr; // NVFP4: the static input scale of the down projection
-    float       * scale       = nullptr; // NVFP4: [column] the per-column scales of the down projection, all input_scale
-    int           ncols       = 0;       // columns of the GLU output
-    bool          write_dst   = true;    // false: the down projection only reads q, skip the F32/BF16 GLU output
+    void            * q           = nullptr; // nullptr: no quantized output; block_q8_1_mmq or block_fp4_mmq
+    mmq_src1_format   format      = MMQ_SRC1_FORMAT_Q8_1_D4; // of the down projection: a q8_1 format or NVFP4
+    const float     * input_scale = nullptr; // NVFP4: the static input scale of the down projection
+    float           * scale       = nullptr; // NVFP4: [column] the per-column scales of the down projection, all input_scale
+    int               ncols       = 0;       // columns of the GLU output
+    bool              write_dst   = true;    // false: the down projection only reads q, skip the F32/BF16 GLU output
 };
 
 struct mmq_args {
